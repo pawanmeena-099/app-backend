@@ -1,8 +1,10 @@
 import os
-import uvicorn
 import shutil
 import uuid
 import json
+import random
+import requests
+import uvicorn
 from datetime import datetime, date
 from typing import Optional
 
@@ -13,13 +15,9 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 import razorpay
 from pydantic import BaseModel
-from uuid import UUID
 
 import schemas, auth
 from database import users_collection, restaurants_collection, orders_collection, menu_collection, riders_collection
-
-import requests
-import random
 
 app = FastAPI(title="Tattva Go API - Fully MongoDB Powered")
 
@@ -68,19 +66,15 @@ def read_root():
 # ==========================================
 # 🚀 FAST2SMS CONFIGURATION
 # ==========================================
+# Suggestion: In the future, keep API keys in .env for better security
 FAST2SMS_API_KEY = "Yahan_Apna_Fast2SMS_Api_Key_Paste_Karein"
 
 def send_real_sms(phone: str, otp: str):
     url = "https://www.fast2sms.com/dev/bulkV2"
     querystring = {
-        # Aapki API Key
         "authorization": "mpFrqk4hj0TJ3lczHS7Ud1eXAw2RZCtLuo6a5Yx9sDIgbQiVWBkjdeoG6cETmVvLQYR7qgD3OaC1BNUp",
-        
-        # Ab hum 'variables_values' ki jagah poora 'message' bhejenge
         "message": f"Your TattvaGo login OTP is {otp}. Do not share this with anyone.",
         "language": "english",
-        
-        # 🔴 'otp' route ko badal kar 'q' (Quick) kar diya hai
         "route": "q", 
         "numbers": phone
     }
@@ -92,6 +86,7 @@ def send_real_sms(phone: str, otp: str):
     except Exception as e:
         print(f"SMS Bhejne mein error: {e}")
         return False
+
 # ==========================================
 # SECURITY HELPER
 # ==========================================
@@ -119,16 +114,12 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
 # ==========================================
 @app.post("/send-otp/")
 async def send_otp(request: schemas.SendOTPRequest):
-    # 4-digit random OTP generate karein
     otp = str(random.randint(1000, 9999))
-    
-    # Asli SMS bhejne ka function call karein
     sms_sent = send_real_sms(request.phone_number, otp)
     
     if not sms_sent:
         raise HTTPException(status_code=500, detail="Failed to send SMS. Check API Key.")
     
-    # OTP save karein
     otp_storage[request.phone_number] = otp
     print(f"\n🚀 TATTVA GO - REAL SMS SENT 🚀\nPhone: {request.phone_number}\nOTP: {otp}\n")
     return {"message": "OTP sent successfully."}
@@ -137,7 +128,6 @@ async def send_otp(request: schemas.SendOTPRequest):
 async def verify_otp(request: schemas.VerifyOTPRequest):
     stored_otp = otp_storage.get(request.phone_number)
     
-    # Asli verification logic (ab 1234 bypass kaam nahi karega)
     if not stored_otp or stored_otp != request.otp:
         raise HTTPException(status_code=400, detail="Invalid or expired OTP")
         
@@ -154,7 +144,6 @@ async def verify_otp(request: schemas.VerifyOTPRequest):
     else:
         user_id = user["user_id"]
         
-    # Security: Use karne ke baad OTP delete kar dein
     del otp_storage[request.phone_number]
         
     access_token = auth.create_access_token(data={"sub": user_id})
@@ -362,7 +351,6 @@ async def get_restaurant_analytics(restaurant_id: str):
     daily_earnings = 0
     daily_order_count = 0
     
-    # Very basic aggregation for today's orders
     async for order in orders_collection.find({"restaurant_id": restaurant_id, "status": {"$in": valid_statuses}}):
         daily_earnings += float(order.get("total_amount", 0))
         daily_order_count += 1
@@ -385,7 +373,8 @@ async def upload_menu_item(
         file_location = f"static/images/{unique_filename}"
         with open(file_location, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
-        image_url = f"https://tattvago-backend-production.up.railway.app/{file_location}"
+        # 🚀 YAHAN PAR NAYA URL UPDATE KIYA HAI 🚀
+        image_url = f"https://app-backend-production-9260.up.railway.app/{file_location}"
 
     new_item = {
         "item_id": str(uuid.uuid4()),
@@ -494,13 +483,6 @@ async def websocket_tracking_endpoint(websocket: WebSocket, order_id: str):
     except WebSocketDisconnect:
         manager.disconnect(websocket, order_id)
         
-        
-# ... aapka baaki saara code (FastAPI imports, routes, etc.) ...
-
-# Sabse end mein yeh add karein:
 if __name__ == "__main__":
-    import uvicorn
     port = int(os.environ.get("PORT", 8080))
-    uvicorn.run(app, host="0.0.0.0", port=port)  
-    
-       
+    uvicorn.run(app, host="0.0.0.0", port=port)
