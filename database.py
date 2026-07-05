@@ -6,19 +6,27 @@ load_dotenv()
 
 MONGO_URI = os.getenv("MONGO_URI")
 
-# Safety Check: Agar MONGO_URI .env ya Railway variables mein nahi mila toh turant error dega
+# Debug
+print("===== DEBUG =====")
+print("MONGO_URI Found:", MONGO_URI is not None)
+if MONGO_URI:
+    print("First 30 chars:", MONGO_URI[:30])
+print("=================")
+
 if not MONGO_URI:
-    raise ValueError("⚠️ MONGO_URI environment variable is missing. Please check your .env file or Railway variables.")
+    raise ValueError("⚠️ MONGO_URI environment variable is missing.")
 
-# 🚀 Tweak: serverSelectionTimeoutMS add kiya taaki network delay ko handle kar sake
-client = AsyncIOMotorClient(MONGO_URI, serverSelectionTimeoutMS=5000)
+client = AsyncIOMotorClient(
+    MONGO_URI,
+    serverSelectionTimeoutMS=5000
+)
 
-db = client.tattvago_db
+db = client["tattvago_db"]
 
-users_collection = db.get_collection("users")
-restaurants_collection = db.get_collection("restaurants")
-orders_collection = db.get_collection("orders")
-menu_collection = db.get_collection("menu")
-riders_collection = db.get_collection("riders")
+users_collection = db["users"]
+restaurants_collection = db["restaurants"]
+orders_collection = db["orders"]
+menu_collection = db["menu"]
+riders_collection = db["riders"]
 
 print("⚡ MongoDB Client Initialized Successfully!")
