@@ -375,7 +375,7 @@ async def upload_menu_item(
             shutil.copyfileobj(file.file, buffer)
         # 🚀 YAHAN PAR NAYA URL UPDATE KIYA HAI 🚀
         # 🚀 HTTPS add kar diya hai
-        image_url = f"https://app-backend-production-6ab7.up.railway.app/{file_location}"
+        image_url = f"https://https://app-backend-production-6ab7.up.railway.app/{file_location}"
 
     new_item = {
         "item_id": str(uuid.uuid4()),
