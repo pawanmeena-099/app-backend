@@ -374,7 +374,7 @@ async def upload_menu_item(
         with open(file_location, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
         # 🚀 YAHAN PAR NAYA URL UPDATE KIYA HAI 🚀
-        image_url = f"https://app-backend-production-9260.up.railway.app/{file_location}"
+        image_url = f"app-backend-production-6ab7.up.railway.app/{file_location}"
 
     new_item = {
         "item_id": str(uuid.uuid4()),
